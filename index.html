@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Disclone - Chat Realtime</title>
+    <title>Neximex - Discord Clone</title>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -32,7 +32,7 @@
             height: 100vh;
         }
 
-        /* Sidebar Server (Stile icone tondeggianti di Discord) */
+        /* Sidebar Server */
         .sidebar-servers {
             width: 72px;
             background-color: var(--bg-servers);
@@ -115,7 +115,7 @@
             background-color: #4752c4;
         }
 
-        /* Area della Chat */
+        /* Area Principale Chat */
         .chat-area {
             flex: 1;
             display: flex;
@@ -182,7 +182,6 @@
         #input-message:disabled {
             background-color: #2f3136;
             cursor: not-allowed;
-            placeholder-color: var(--text-muted);
         }
     </style>
 </head>
@@ -190,15 +189,14 @@
 
     <div class="app-container">
         <div class="sidebar-servers">
-            <div class="server-icon active">D</div>
+            <div class="server-icon active">N</div>
             <div class="server-icon">+</div>
         </div>
 
         <div class="sidebar-channels">
-            <div class="server-title">Mio Server Supabase</div>
+            <div class="server-title">Neximex Server</div>
             <div class="channels-list">
                 <div class="channel active"># generale</div>
-                <div class="channel"># meme</div>
             </div>
             <div class="user-profile" id="user-profile">
                 <button id="btn-login">Accedi con Discord</button>
@@ -218,11 +216,12 @@
     </div>
 
     <script>
-        // CONFIGURAZIONE: Inserisci qui le tue chiavi di Supabase
-        const SUPABASE_URL = 'https://yujrfsooczlalilbauye.supabase.co/rest/v1/';
+        // CONFIGURAZIONE: Inserisci la tua chiave anonima reale sotto
+        const SUPABASE_URL = 'hhttps://yujrfsooczlalilbauye.supabase.co/rest/v1/';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1anJmc29vY3psYWxpbGJhdXllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MjgyMTEsImV4cCI6MjA5NzQwNDIxMX0.w_WKoQilyGIO5ZWzXDB7vRyVtrPfeRFFARUhIUaGtdU';
         
-const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        // Inizializzazione corretta con la S maiuscola
+        const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const messagesContainer = document.getElementById('chat-messages');
         const inputMessage = document.getElementById('input-message');
@@ -231,11 +230,14 @@ const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let utenteCorrente = null;
 
-        // 1. GESTIONE LOGIN CON ACCOUNT DISCORD
+        // 1. GESTIONE AUTENTICAZIONE OAUTH2 CON DISCORD
         if (btnLogin) {
             btnLogin.addEventListener('click', async () => {
                 const { error } = await supabase.auth.signInWithOAuth({
                     provider: 'discord',
+                    options: {
+                        redirectTo: 'https://neximex.netlify.app' // Forza il ritorno sul tuo sito Netlify
+                    }
                 });
                 if (error) console.error("Errore durante il login:", error.message);
             });
@@ -249,11 +251,11 @@ const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 inputMessage.disabled = false;
                 inputMessage.placeholder = "Invia un messaggio in #generale";
                 
-                // Aggiorna l'interfaccia utente mostrando i dati di Discord
+                // Aggiorna l'interfaccia utente mostrando il nome di Discord
                 const nomeUtente = utenteCorrente.user_metadata.full_name || utenteCorrente.email;
                 userProfile.innerHTML = `<span style="font-size:14px; font-weight:bold; color:#43b581;">🟢 ${nomeUtente}</span>`;
                 
-                // Carica la cronologia chat iniziale
+                // Carica la cronologia della chat
                 caricaMessaggiPrecedenti();
             }
         }
@@ -294,7 +296,7 @@ const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         inputMessage.addEventListener('keypress', async (e) => {
             if (e.key === 'Enter' && inputMessage.value.trim() !== '') {
                 const testoMessaggio = inputMessage.value;
-                inputMessage.value = ''; // Pulisce immediatamente l'input per fluidità dell'interfaccia
+                inputMessage.value = ''; // Reset immediato dell'input per massima fluidità UI
 
                 const { error } = await supabase
                     .from('messaggi')
@@ -308,8 +310,7 @@ const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             }
         });
 
-        // 4. METTITI IN ASCOLTO DEI CAMBIAMENTI (REALTIME)
-        // Riceve gli eventi 'INSERT' direttamente sul database Supabase e aggiorna la chat all'istante
+        // 4. METTITI IN ASCOLTO DEI MESSAGGI IN TEMPO REALE (REALTIME)
         supabase
             .channel('cambiamenti-messaggi')
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messaggi' }, payload => {
@@ -317,7 +318,7 @@ const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             })
             .subscribe();
 
-        // Avvia il controllo della sessione all'apertura del browser
+        // Avvia il controllo della sessione all'apertura della pagina
         controllaUtente();
     </script>
 </body>
