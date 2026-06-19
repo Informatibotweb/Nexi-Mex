@@ -221,7 +221,7 @@
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1anJmc29vY3psYWxpbGJhdXllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MjgyMTEsImV4cCI6MjA5NzQwNDIxMX0.w_WKoQilyGIO5ZWzXDB7vRyVtrPfeRFFARUhIUaGtdU';
         
         // Inizializzazione corretta con la S maiuscola
-        const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+       const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY); // CORRETTO ✅
 
         const messagesContainer = document.getElementById('chat-messages');
         const inputMessage = document.getElementById('input-message');
